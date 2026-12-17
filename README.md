@@ -6,6 +6,8 @@ A simple static web app that shows hourly electricity prices (DK1/DK2) from Verd
 
 ![Verdo Elpris — hourly prices and optimal charging window](docs/Screenshot_20261217_123515.png)
 
+![Summary stats — cheapest/most expensive hour, estimated charging cost, and daily average price history](docs/Screenshot_20261217_124118.png)
+
 ## Video
 
 [▶ Watch the demo screencast](docs/Screencast_20261217_082824.webm)
