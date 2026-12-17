@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verdo Elpris — Timepriser & opladningsplan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="bg-glow bg-glow--a"></div>
+    <div class="bg-glow bg-glow--b"></div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0 0z" fill="currentColor" opacity=".95"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">Verdo <span class="brand-accent">Elpris</span></div>
+            <div class="brand-sub">Timepriser og smart opladning</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="region-picker">
+            <label class="region-label" for="regionSelect">Prisområde</label>
+            <select id="regionSelect" class="select">
+              <option value="west">Vest for Storebælt (DK1)</option>
+              <option value="east">Øst for Storebælt (DK2)</option>
+            </select>
+          </div>
+          <div class="region-chip" id="regionChip">Vest (DK1)</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="page-head">
+        <div>
+          <p class="eyebrow">Overblik</p>
+          <h1 class="page-title">Dagens elpriser</h1>
+          <p class="page-lead">Se timepriserne, find det billigste opladningsvindue og få et estimat på din ladepris.</p>
+        </div>
+        <div class="page-head-actions">
+          <button id="refreshBtn" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-2px">
+              <path d="M20 12a8 8 0 10-2.34 5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M20 4v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="refreshBtnLabel">Opdater</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="cors-banner" id="corsBanner" style="display:none" role="alert">
+        <div class="cors-banner-icon">!</div>
+        <div class="cors-banner-body">
+          <div class="cors-banner-title">Kunne ikke hente priser</div>
+          <div class="cors-message" id="corsMessage"></div>
+        </div>
+      </div>
+
+      <section class="panel controls-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Indstillinger</h2>
+            <p class="panel-sub">Juster dato og opladningsprofil. Prisen opdateres automatisk.</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="includeTaxes" class="toggle-input" checked />
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span class="toggle-label">Vis samlet pris (inkl. afgifter)</span>
+          </label>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label class="field-label" for="dateInput">Dato</label>
+            <input type="date" id="dateInput" class="input" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="chargeHours">Opladningstid</label>
+            <div class="input-with-unit">
+              <input type="number" id="chargeHours" class="input" min="1" max="24" step="0.5" value="4" />
+              <span class="input-unit">timer</span>
+            </div>
+            <p class="field-hint">Kan justeres manuelt</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="chargePower">Ladeeffekt</label>
+            <div class="input-with-unit">
+              <input type="number" id="chargePower" class="input" min="0.1" max="50" step="0.1" value="11" />
+              <span class="input-unit">kW</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="batteryCapacity">Batterikapacitet</label>
+            <div class="input-with-unit">
+              <input type="number" id="batteryCapacity" class="input" min="1" max="200" step="1" value="64" />
+              <span class="input-unit">kWh</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="currentSoc">Nuværende niveau</label>
+            <div class="input-with-unit">
+              <input type="number" id="currentSoc" class="input" min="0" max="100" step="1" value="20" />
+              <span class="input-unit">% SoC</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="targetSoc">Målniveau</label>
+            <div class="input-with-unit">
+              <input type="number" id="targetSoc" class="input" min="0" max="100" step="1" value="100" />
+              <span class="input-unit">% SoC</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chart-panel">
+        <div class="panel-header panel-header--chart">
+          <div>
+            <p class="eyebrow">Pris pr. time</p>
+            <h2 class="panel-title">Timeoversigt</h2>
+            <p class="panel-sub">Viser 00:00 på valgt dag til 06:00 næste dag. Det markerede område viser det bedste opladningsvindue, og den blå linje viser nuværende tidspunkt (når det er inden for perioden).</p>
+          </div>
+          <div class="chart-meta">
+            <span class="meta-pill" id="windowChip">4t vindue</span>
+          </div>
+        </div>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot legend-dot--cheap"></span>Billigere</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--mid"></span>Mellem</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--exp"></span>Dyrere</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--charge"></span>Bedste opladningsvindue</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--now"></span>Nuværende tidspunkt</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--missing"></span>Ingen pris endnu</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="priceChart" class="chart" aria-label="Graf over timepriser" role="img"></canvas>
+          <div id="chartLoading" class="chart-loading" style="display:none" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="chart-loading-text">Henter priser…</div>
+          </div>
+          <div id="chartError" class="chart-error" style="display:none"></div>
+          <div id="chartTooltip" class="chart-tooltip" style="display:none"></div>
+        </div>
+        <div class="chart-footnote">
+          <span>Priser vises i kr/kWh. Hold musen over en søjle for prisopdeling.</span>
+          <span class="chart-footnote-source">Kilde: <a href="https://el.verdo.com/kunde/elprisen-time-for-time" target="_blank" rel="noopener">Verdo</a></span>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Nøgletal">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Billigste time</span>
+            <span class="stat-icon stat-icon--good" aria-hidden="true">↓</span>
+          </div>
+          <div class="stat-value" id="summaryCheapest">—</div>
+          <div class="stat-detail" id="summaryCheapestDetail">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Dyreste time</span>
+            <span class="stat-icon stat-icon--bad" aria-hidden="true">↑</span>
+          </div>
+          <div class="stat-value" id="summaryMostExpensive">—</div>
+          <div class="stat-detail" id="summaryMostExpensiveDetail">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Gennemsnit</span>
+            <span class="stat-icon stat-icon--neutral" aria-hidden="true">~</span>
+          </div>
+          <div class="stat-value" id="summaryAverage">—</div>
+          <div class="stat-detail">Gennemsnitlig timepris for dagen</div>
+        </article>
+
+        <article class="stat-card stat-card--accent">
+          <div class="stat-top">
+            <span class="stat-label">Bedste opladningsvindue</span>
+            <span class="stat-icon stat-icon--accent" aria-hidden="true">⚡</span>
+          </div>
+          <div class="stat-value" id="summaryWindow">—</div>
+          <div class="stat-detail" id="summaryWindowDetail">—</div>
+        </article>
+
+        <article class="stat-card stat-card--accent">
+          <div class="stat-top">
+            <span class="stat-label">Estimeret ladepris</span>
+            <span class="stat-icon stat-icon--accent" aria-hidden="true">kr</span>
+          </div>
+          <div class="stat-value" id="summaryWindowCost">—</div>
+          <div class="stat-detail" id="summaryWindowCostDetail">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Besparelse</span>
+            <span class="stat-icon stat-icon--good" aria-hidden="true">✓</span>
+          </div>
+          <div class="stat-value" id="summarySavings">—</div>
+          <div class="stat-detail">Sammenlignet med dyreste vindue</div>
+        </article>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-header panel-header--chart">
+          <div>
+            <p class="eyebrow">Historik</p>
+            <h2 class="panel-title">Gennemsnitlig pris pr. dag</h2>
+            <p class="panel-sub">
+              <span id="historyRange">—</span>. Sidste søjle slutter på datoen fra feltet øverst på siden.
+            </p>
+          </div>
+          <div class="chart-meta">
+            <span class="meta-pill" id="historyChip">—</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap history-chart-wrap">
+          <canvas id="historyChart" class="chart" aria-label="Graf over gennemsnitlig elpris pr. dag" role="img"></canvas>
+          <div id="historyLoading" class="chart-loading" style="display:none" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="chart-loading-text">Henter daglige gennemsnit…</div>
+          </div>
+          <div id="historyError" class="chart-error" style="display:none"></div>
+          <div id="historyTooltip" class="chart-tooltip" style="display:none"></div>
+        </div>
+        <div class="chart-footnote">
+          <span id="historyNote">Verdos API tillader kun 14 dage tilbage. Grafen viser derfor maks. 15 dage inkl. den valgte dato.</span>
+          <span class="chart-footnote-source">Kilde: <a href="https://el.verdo.com/kunde/elprisen-time-for-time" target="_blank" rel="noopener">Verdo</a></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Statisk app baseret på Verdos offentlige pris-API. Ved lokal brug køres <code>proxy.py</code> for at omgå browser-CORS.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
